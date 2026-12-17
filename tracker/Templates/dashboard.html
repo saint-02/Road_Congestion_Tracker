@@ -1,0 +1,204 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Road Congestion Tracker</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="brand">
+        <span class="brand-icon">R</span>
+        <span>RoadTracker</span>
+    </div>
+
+    <p class="nav-heading">MAIN MENU</p>
+
+    <a href="/" class="nav-link active">▦ Dashboard</a>
+    <a href="#traffic-map" class="nav-link">◎ Traffic Map</a>
+    <a href="#conditions" class="nav-link">◷ Road Conditions</a>
+    <a href="#incidents" class="nav-link">⚠ Incidents</a>
+
+    <div class="sidebar-bottom">
+        <p>ROAD CONGESTION TRACKER</p>
+        <small>Windhoek, Namibia</small>
+    </div>
+</div>
+
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h2>Traffic Overview</h2>
+            <p>Monitor road congestion across Windhoek.</p>
+        </div>
+
+        <div class="topbar-right">
+            <span class="demo-label">DEMO DATA</span>
+            <span class="location">Windhoek, NA</span>
+        </div>
+    </header>
+
+
+    <section class="welcome">
+        <div>
+            <h1>Good day, Administrator</h1>
+            <p>Here is an overview of current simulated traffic conditions.</p>
+        </div>
+    </section>
+
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <p>Monitored Roads</p>
+            <h2>{{ total_roads }}</h2>
+            <span>Registered roads</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Heavy Congestion</p>
+            <h2>{{ heavy_roads }}</h2>
+            <span class="heavy-text">Heavy traffic</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Moderate Traffic</p>
+            <h2>{{ moderate_roads }}</h2>
+            <span class="moderate-text">Moderate traffic</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Active Incidents</p>
+            <h2>{{ total_incidents }}</h2>
+            <span>Pending or verified</span>
+        </div>
+
+    </section>
+
+
+    <section class="content-section" id="traffic-map">
+
+       <div class="map-image-container">
+    <img
+        src="{% static 'images/Windhoek Road Congestion Dashboard.png' %}"
+        alt="Windhoek traffic routes and location map"
+        class="traffic-map-image"
+    >
+</div>
+
+    </section>
+
+
+    <section class="content-section" id="conditions">
+
+        <div class="section-heading">
+            <div>
+                <h2>Recent Road Conditions</h2>
+                <p>Latest recorded traffic observations.</p>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Road</th>
+                        <th>Congestion</th>
+                        <th>Average Speed</th>
+                        <th>Vehicles</th>
+                        <th>Recorded</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for condition in recent_conditions %}
+                    <tr>
+                        <td>{{ condition.road.name }}</td>
+
+                        <td>
+                            <span class="status {{ condition.congestion_level|lower }}">
+                                {{ condition.get_congestion_level_display }}
+                            </span>
+                        </td>
+
+                        <td>{{ condition.average_speed }} km/h</td>
+                        <td>{{ condition.vehicle_count }}</td>
+                        <td>{{ condition.recorded_at|date:"d M, H:i" }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No traffic records available yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+
+    <section class="content-section" id="incidents">
+
+        <div class="section-heading">
+            <div>
+                <h2>Recent Traffic Incidents</h2>
+                <p>Reported road incidents and their status.</p>
+            </div>
+        </div>
+
+        <div class="incident-list">
+
+            {% for incident in recent_incidents %}
+
+            <div class="incident-item">
+                <div>
+                    <h4>{{ incident.get_incident_type_display }}</h4>
+                    <p>{{ incident.road.name }} — {{ incident.description }}</p>
+                </div>
+
+                <span class="incident-status">
+                    {{ incident.get_status_display }}
+                </span>
+            </div>
+
+            {% empty %}
+
+            <p class="empty-message">No incidents have been reported.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        Road Congestion Tracker © 2026 |
+        Demonstration Platform
+    </footer>
+
+</main>
+
+
+{{ map_roads|json_script:"map-roads-data" }}
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+
+</body>
+</html>
